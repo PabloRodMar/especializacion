@@ -1,0 +1,17 @@
+# Práctica UT1.04 — Primeros pasos con MongoDB
+# Arranca un servidor MongoDB con la base de datos «tienda» ya cargada.
+
+services:
+  mongo:
+    image: mongo:8
+    container_name: sps-mongo
+    environment:
+      MONGO_INITDB_DATABASE: tienda
+    ports:
+      - "127.0.0.1:27017:27017"   # solo accesible desde este ordenador
+    volumes:
+      - datos_mongo:/data/db                         # los datos se conservan al parar el contenedor
+      - ./init:/docker-entrypoint-initdb.d:ro        # script de carga inicial (solo se ejecuta la primera vez)
+
+volumes:
+  datos_mongo:
