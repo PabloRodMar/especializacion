@@ -1,0 +1,77 @@
+YARN Y MAPREDUCE EN ACCIÓN  (versión corregida, 15 de diciembre de 2026)
+Big Data aplicado · UT02 · IES San Juan de la Rambla
+=========================================================
+
+SI YA EMPEZASTE CON LA VERSIÓN ANTERIOR
+---------------------------------------
+Entra en la carpeta antigua, ejecuta "docker compose down", BORRA esa carpeta
+y descomprime este ZIP. No mezcles ficheros de las dos versiones.
+
+QUÉ HAY EN ESTA CARPETA
+-----------------------
+docker-compose.yaml  Describe las 5 "máquinas" del clúster: namenode, datanode,
+                     resourcemanager, nodemanager e historyserver. Todas usan la
+                     imagen oficial apache/hadoop:3.3.6; cada una arranca un
+                     programa distinto.
+config               Configuración de Hadoop para las partes 1 a 4.
+                     Cada NodeManager presta 4 GB y 4 núcleos a YARN, y un nodo
+                     se da por perdido a los 30 segundos sin latidos.
+config-parte5        Configuración para la Parte 5 (ampliación): añade una
+                     segunda cola, "pruebas". NO la uses hasta la Parte 5.
+scripts              Dos ayudas que se ven dentro de los contenedores en /practica:
+                       comprobar.sh  comprueba que el clúster está listo
+                       procesos.sh   dice qué programa corre en cada contenedor
+LEEME.txt            Este fichero.
+
+No hace falta ningún código ni fichero de datos: los programas (WordCount y pi)
+vienen dentro de la imagen de Hadoop y el texto de prueba lo genera un comando
+de la práctica.
+
+CÓMO EMPEZAR
+------------
+1. Abre Docker Desktop (Windows/Mac) y espera a que esté en marcha.
+2. Descomprime este ZIP en tu carpeta personal. Se crea la carpeta "practica-yarn".
+3. Abre una terminal y entra en la carpeta:
+     Linux/Mac:            cd ~/practica-yarn
+     Windows (PowerShell): cd $HOME\practica-yarn
+   Si Windows ha creado una carpeta dentro de otra con el mismo nombre, entra
+   en la de dentro: la buena es la que contiene docker-compose.yaml.
+4. Arranca el clúster:
+     docker compose up -d
+     docker compose ps
+   Deben aparecer 5 servicios en estado "Up" o "running".
+5. Comprueba que todo está listo (tarda 1-2 minutos):
+     docker compose exec resourcemanager bash /practica/comprobar.sh
+   Debe terminar con "TODO LISTO".
+6. Abre en el navegador:
+     http://localhost:9870    (NameNode, HDFS)
+     http://localhost:8088    (ResourceManager, YARN)
+     http://localhost:19888   (JobHistory, trabajos terminados)
+7. Sigue la práctica desde la Parte 1.
+
+SI NO TERMINAS EN UNA SESIÓN
+----------------------------
+     docker compose stop      (pausa el clúster sin borrar nada)
+     docker compose start     (lo retoma el próximo día)
+No uses "down" hasta terminar: borra los contenedores y lo guardado en HDFS.
+
+PARTE 5 (AMPLIACIÓN): CAMBIAR A LA CONFIGURACIÓN CON DOS COLAS
+--------------------------------------------------------------
+Desde la carpeta de la práctica, en tu ordenador (no dentro del contenedor)
+y EN ESTE ORDEN:
+1) docker compose up -d --scale nodemanager=3
+2) Linux/Mac:            cp config config-original
+                         cp config-parte5 config
+   Windows (PowerShell): copy config config-original
+                         copy config-parte5 config
+3) docker compose up -d --no-deps --force-recreate resourcemanager
+
+Para volver a la configuración inicial, copia config-original sobre config
+y repite el paso 3.
+
+AL TERMINAR
+-----------
+     docker compose down
+
+AVISO: no abras ni guardes "config" con el Bloc de notas de Windows, porque
+puede cambiarle el nombre a "config.txt". Si necesitas mirarlo, usa VS Code.

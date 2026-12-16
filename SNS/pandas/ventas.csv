@@ -4,4 +4,4 @@ order_id,fecha_venta,producto,cantidad,precio_unitario,descuento_pct
 103,03-17-2025,Monitor 27,-1,”299.99","15%"
 104,18/03/2025,Cable USB-C,5,”12,00",""
 105,fecha_invalida,Webcam HD,1,”$89.00","5%"
-105,15/03/2025,Teclado Mecánico,2,"$1,250.50","10%"
+105,15/03/2025,Teclado Mecánico,2,"$1,250.50","10%" 

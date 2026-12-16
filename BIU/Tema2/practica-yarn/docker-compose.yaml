@@ -1,0 +1,77 @@
+name: practica-yarn
+
+services:
+  namenode:
+    image: apache/hadoop:3.3.6
+    platform: linux/amd64
+    hostname: namenode
+    command: ["hdfs", "namenode"]
+    ports:
+      - 9870:9870
+    env_file:
+      - ./config
+    environment:
+      ENSURE_NAMENODE_DIR: "/tmp/hdfs-namenode"
+    volumes:
+      - ./scripts:/practica:ro
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/9870"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  datanode:
+    image: apache/hadoop:3.3.6
+    platform: linux/amd64
+    command: ["hdfs", "datanode"]
+    env_file:
+      - ./config
+    volumes:
+      - ./scripts:/practica:ro
+    depends_on:
+      namenode:
+        condition: service_healthy
+
+  resourcemanager:
+    image: apache/hadoop:3.3.6
+    platform: linux/amd64
+    hostname: resourcemanager
+    command: ["yarn", "resourcemanager"]
+    ports:
+      - 8088:8088
+    env_file:
+      - ./config
+    volumes:
+      - ./scripts:/practica:ro
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/resourcemanager/8088"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  nodemanager:
+    image: apache/hadoop:3.3.6
+    platform: linux/amd64
+    command: ["yarn", "nodemanager"]
+    env_file:
+      - ./config
+    volumes:
+      - ./scripts:/practica:ro
+    depends_on:
+      resourcemanager:
+        condition: service_healthy
+
+  historyserver:
+    image: apache/hadoop:3.3.6
+    platform: linux/amd64
+    hostname: historyserver
+    command: ["mapred", "historyserver"]
+    ports:
+      - 19888:19888
+    env_file:
+      - ./config
+    volumes:
+      - ./scripts:/practica:ro
+    depends_on:
+      namenode:
+        condition: service_healthy
